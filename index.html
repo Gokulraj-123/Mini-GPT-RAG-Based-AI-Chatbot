@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAG QA Interface</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+    <main class="container">
+        <h1>RAG API Question UI</h1>
+        <p>Ask a question and get an answer from the document retrieval model.</p>
+        <form id="ask-form">
+            <label for="query">Question</label>
+            <textarea id="query" name="query" rows="4" placeholder="Type your question here..."></textarea>
+            <button type="submit">Ask</button>
+        </form>
+        <section class="response-section">
+            <h2>Answer</h2>
+            <pre id="answer">No answer yet.</pre>
+        </section>
+        <section class="help">
+            <p>Or use the API directly: <code>/ask?query=your+question</code></p>
+            <p>API docs: <a href="/docs">/docs</a></p>
+        </section>
+    </main>
+    <script>
+        const form = document.getElementById('ask-form');
+        const queryInput = document.getElementById('query');
+        const answerBlock = document.getElementById('answer');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const query = queryInput.value.trim();
+            if (!query) {
+                answerBlock.textContent = 'Please enter a question first.';
+                return;
+            }
+
+            answerBlock.textContent = 'Loading...';
+            try {
+                const response = await fetch(`/ask?query=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                answerBlock.textContent = data.response || JSON.stringify(data, null, 2);
+            } catch (error) {
+                answerBlock.textContent = 'Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
